@@ -13,11 +13,13 @@ class Settings(BaseSettings):
     ALGORITHM: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int
 
-    PAYSTACK_SECRET_KEY: str
-    PAYSTACK_PUBLIC_KEY: str
+    # PAYSTACK - TEMPORARILY OPTIONAL
+    PAYSTACK_PUBLIC_KEY: str | None = None
+    PAYSTACK_SECRET_KEY: str | None = None
 
-    EMAIL_ADDRESS: str
-    EMAIL_PASSWORD: str
+    # EMAIL - TEMPORARILY OPTIONAL
+    EMAIL_ADDRESS: str | None = None
+    EMAIL_PASSWORD: str | None = None
 
     # AMADEUS
     AMADEUS_API_KEY: str = ""
@@ -25,7 +27,7 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
         env_file=".env",
-        extra="ignore"
+        extra="ignore",
     )
 
 
