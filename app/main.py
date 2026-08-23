@@ -15,9 +15,10 @@ from app.core.init_db import init_admin
 # =========================
 # 🧠 LOGGING
 # =========================
+
 logging.basicConfig(
     level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
+    format="%(asctime)s - %(levelname)s - %(message)s",
 )
 
 logger = logging.getLogger(__name__)
@@ -26,6 +27,7 @@ logger = logging.getLogger(__name__)
 # =========================
 # 📁 UPLOADS
 # =========================
+
 UPLOAD_DIR = "uploads"
 
 os.makedirs(UPLOAD_DIR, exist_ok=True)
@@ -34,12 +36,13 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 # =========================
 # 🚀 APP
 # =========================
+
 app = FastAPI(
     title="FARAMIR TRAVEL AGENCY API",
     version="2.0.0",
     description="Faramir Travel Agency booking and travel management API",
     swagger_ui_parameters={
-        "persistAuthorization": True
+        "persistAuthorization": True,
     },
 )
 
@@ -47,32 +50,37 @@ app = FastAPI(
 # =========================
 # 🌐 CORS
 # =========================
-from fastapi.middleware.cors import CORSMiddleware
 
-# =========================
-# 🌐 CORS
-# =========================
+ALLOWED_ORIGINS = [
+    "https://faramir-travel-frontend.vercel.app",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=False,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
 # =========================
 # 📁 STATIC FILES
 # =========================
+
 app.mount(
     "/uploads",
     StaticFiles(directory=UPLOAD_DIR),
-    name="uploads"
+    name="uploads",
 )
 
 
 # =========================
 # 🔌 STARTUP
 # =========================
+
 @app.on_event("startup")
 def startup():
 
@@ -88,41 +96,42 @@ def startup():
 
 
 # =========================
-# 🔗 ROUTES
+# 🔗 API ROUTES
 # =========================
+
 app.include_router(
     api_router,
-    prefix="/api/v1"
+    prefix="/api/v1",
 )
 
 
 # =========================
 # 🏠 ROOT
 # =========================
+
 @app.get("/")
 def root():
     return {
         "message": "🚀 FARAMIR TRAVEL API Running",
         "status": "healthy",
-        "version": "2.0.0"
+        "version": "2.0.0",
     }
 
 
 # =========================
 # ❤️ HEALTH
 # =========================
+
 @app.get("/health")
 def health():
     return {
-        "status": "ok"
+        "status": "ok",
     }
 
 
 # =========================
 # 🔐 SWAGGER JWT
 # =========================
-from fastapi.openapi.utils import get_openapi
-
 
 def custom_openapi():
 
@@ -136,37 +145,33 @@ def custom_openapi():
         routes=app.routes,
     )
 
-    # KEEP EXISTING COMPONENTS
     components = openapi_schema.get(
-        "components", {}
+        "components",
+        {},
     )
 
     security_schemes = components.get(
-        "securitySchemes", {}
+        "securitySchemes",
+        {},
     )
 
-    # ADD JWT SECURITY
     security_schemes["BearerAuth"] = {
         "type": "http",
         "scheme": "bearer",
         "bearerFormat": "JWT",
     }
 
-    components["securitySchemes"] = (
-        security_schemes
-    )
+    components["securitySchemes"] = security_schemes
 
-    openapi_schema["components"] = (
-        components
-    )
+    openapi_schema["components"] = components
 
     openapi_schema["security"] = [
-        {"BearerAuth": []}
+        {
+            "BearerAuth": [],
+        }
     ]
 
-    app.openapi_schema = (
-        openapi_schema
-    )
+    app.openapi_schema = openapi_schema
 
     return app.openapi_schema
 
